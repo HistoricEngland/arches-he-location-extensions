@@ -123,3 +123,9 @@ COPY ${PROJ_REPO_NAME}/ ${WEB_ROOT}/${PROJ_NAME}/
 
 # Install the project as an editable package so Django can import it
 RUN pip install -e ${WEB_ROOT}/${PROJ_NAME}
+
+# Reinstall Arches from the local source for development.
+WORKDIR ${ARCHES_ROOT}
+RUN pip install -e '.[dev]'
+
+WORKDIR ${WEB_ROOT}
