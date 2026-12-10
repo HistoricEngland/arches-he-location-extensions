@@ -18,7 +18,7 @@ ENV DATA_ROOT=${APP_ROOT}_data
 ENV ARCHES_ROOT=${WEB_ROOT}/arches
 ENV WHEELS=/wheels
 ENV PYTHONUNBUFFERED=1
-ENV NODE_VERSION 20.14.0
+ENV NODE_VERSION 26.14.0
 
 RUN apt-get update && apt-get install -y make software-properties-common
 
@@ -123,3 +123,9 @@ COPY ${PROJ_REPO_NAME}/ ${WEB_ROOT}/${PROJ_NAME}/
 
 # Install the project as an editable package so Django can import it
 RUN pip install -e ${WEB_ROOT}/${PROJ_NAME}
+
+# Reinstall Arches from the local source for development.
+WORKDIR ${ARCHES_ROOT}
+RUN pip install -e '.[dev]'
+
+WORKDIR ${WEB_ROOT}
