@@ -15,7 +15,7 @@ class Migration(migrations.Migration):
     initial = False
 
     dependencies = [
-        ("arches_he_location_extensions", "92000_extend_map_widget"),
+        ("arches_he_location_extensions", "84553_adds_latlong_filter_component"),
     ]
 
     def add_functions(apps, schema_editor):
