@@ -5,14 +5,16 @@ An Arches application extension that provides location-based functionality and e
 ## Requirements
 
 - Python 3.10+ (Check the [Arches python requirements](https://arches.readthedocs.io/en/stable/installation/) and match your Python version)
-- Arches >= 7.6.22
+- Arches >= 7.6.28
 
 ## Contents Overview
 
 This Arches application contains extensions that provide location management and location-related functionality for Arches-based heritage inventory systems.
 
-- Generate Related Area Concept From Map function
-- Generate Related Area From Map Function
+- **Generate Related Area From Map** function: looks up the administrative areas for a drawing saved on a map and records them as Related Areas (Area Name as a string)
+- **Generate Related Area Concept From Map** function: as above, where the Area Name is a concept
+- **LatLong Filter** search component: filters search results by a longitude/latitude point with an optional buffer radius
+- **Enhanced map widget** (`map-widget-enhanced`)
 
 ## Installing for Development
 
@@ -65,18 +67,12 @@ Add the following to your `pyproject.toml` dependencies (in the `[project]` sect
 
 ```toml
 dependencies = [
-    "arches==7.6.22",
-    "arches-he-location-extensions==1.0.0",
+    "arches==7.6.28",
+    "arches-he-location-extensions==1.1.0",
 ]
-
+```
 
 ### 2. Update `your_project/your_project/settings.py`
-
-Add the following to the appropriate locations:
-
-```python
-    FUNCTION_LOCATIONS.append("arches_he_location_extensions.functions")
-```
 
 Add to `INSTALLED_APPS` and `ARCHES_APPLICATIONS`:
 
@@ -88,6 +84,12 @@ INSTALLED_APPS = (
 )
 
 ARCHES_APPLICATIONS = ("arches_he_location_extensions",)
+```
+
+The Generate Related Area functions send a referer header with each ArcGIS request. Set this to the domain your requests come from (a warning is logged at startup if it is not set):
+
+```python
+ARCGIS_WEB_SERVICE_REFERER = "https://your-domain.example"
 ```
 
 ### 3. Update `your_project/your_project/urls.py`
@@ -132,6 +134,9 @@ npm run build_development
 
 ```bash
 python manage.py runserver
+```
+
+For more information on deploying your Arches project, see the [Arches Deployment Guide](https://arches.readthedocs.io/en/stable/deployment/).
 
 ## Loading package for testing through the UI
 
@@ -139,8 +144,6 @@ To carry out testing through the UI, use the fixtures provided in the unit tests
 
 ```bash
 python manage.py packages -o load_package -s tests/fixtures/pkg
-```
-
 ```
 
 ## License
