@@ -271,7 +271,7 @@ class GenerateRelatedAreaFromMap(BaseFunction):
             new_tile.save()
 
         except Exception as ex:
-            self.logger.error(str(ex))
+            logger.error(str(ex))
 
     def tile_already_exists(
         self,
@@ -295,5 +295,5 @@ class GenerateRelatedAreaFromMap(BaseFunction):
                 for t in tiles
             )
         except Exception as ex:
-            self.logger.error(str(ex))
+            logger.error(str(ex))
             return True
