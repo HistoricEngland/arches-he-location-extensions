@@ -41,19 +41,6 @@ class GenerateRelatedAreaConceptFromMap(BaseFunction):
     def get(self):
         raise NotImplementedError
 
-    def returnAreaConceptDetails(self, concepts, obj_dict):
-
-        for concept in concepts.values:
-            if concept.type == "prefLabel":
-                id = concept.id
-                val = concept.value
-                obj_dict[id] = val
-                if concepts.hassubconcepts == True:
-                    for subconcept in concepts.subconcepts:
-                        self.returnAreaConceptDetails(subconcept, obj_dict)
-                else:
-                    pass
-
     def getDomainOptionsDict(self, nodeid):
         """
         Returns configured values for a node in {value: valueid} format.
@@ -99,15 +86,6 @@ class GenerateRelatedAreaConceptFromMap(BaseFunction):
     def save(self, tile, request, context=None):
 
         try:
-
-            # Creates a dictionary of possible Administration Area Name concepts
-            # In Keystone this is only three layers deep.
-
-            available_concepts = Concept().get(
-                id="48457f95-2b62-410e-9022-38a14db8b9f1", include_subconcepts=True
-            )
-            concepts_objects = {}
-            self.returnAreaConceptDetails(available_concepts, concepts_objects)
 
             srid_lat_long = 4326
             srid_bng_absolute = 27700
@@ -162,11 +140,14 @@ class GenerateRelatedAreaConceptFromMap(BaseFunction):
                 )
                 return
 
-            # Normalize concept labels once for resilient matching.
+            # Area names are matched against the collection configured on the
+            # Related Area Name node. Normalise labels for resilient matching.
+            area_name_options = self.getDomainOptionsDict(
+                self.config["relatedarea_name_output_node"]
+            )
             concept_lookup = {
-                str(concept_label).strip().lower(): concept_id
-                for concept_id, concept_label in concepts_objects.items()
-                if concept_label is not None
+                str(label).strip().lower(): valueid
+                for label, valueid in area_name_options.items()
             }
 
             for location_name, location_type in returned_locations.items():

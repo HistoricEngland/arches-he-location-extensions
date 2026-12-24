@@ -7,6 +7,10 @@ from django.conf import settings as system_settings
 
 logger = logging.getLogger(__name__)
 
+# Seconds to wait for the ArcGIS service. These requests run during tile save,
+# so a slow or unresponsive service must not block the save indefinitely.
+REQUEST_TIMEOUT_SECONDS = 10
+
 
 class GeometryServiceBackendArcGIS(BaseRelatedAreaConceptBackend):
 
@@ -44,6 +48,7 @@ class GeometryServiceBackendArcGIS(BaseRelatedAreaConceptBackend):
                     url=request_url,
                     params=request_params,
                     headers={"referer": system_settings.ARCGIS_WEB_SERVICE_REFERER},
+                    timeout=REQUEST_TIMEOUT_SECONDS,
                 )
                 if response.status_code == 200:
                     data = response.json()
@@ -102,6 +107,7 @@ class GeometryServiceBackendArcGIS(BaseRelatedAreaConceptBackend):
             response = requests.get(
                 url=request_url,
                 headers={"referer": referer_url},
+                timeout=REQUEST_TIMEOUT_SECONDS,
             )
 
             if response.status_code == 200:

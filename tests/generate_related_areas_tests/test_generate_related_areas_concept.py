@@ -9,7 +9,6 @@ from django.test import TestCase
 from django.test import override_settings
 
 from arches.app.models import models
-from arches.app.models.concept import Concept
 from arches.app.models.graph import Graph
 
 import logging
@@ -153,14 +152,16 @@ class GenerateRelatedAreasConceptTests(TestCase):
             },
         )
 
-    def _get_expected_saved_locations(self, function_instance):
-        available_concepts = Concept().get(
-            id="48457f95-2b62-410e-9022-38a14db8b9f1",
-            include_subconcepts=True,
+    def _get_area_name_options(self, function_instance):
+        """Returns {label: valueid} for the Related Area Name node's collection."""
+        return function_instance.getDomainOptionsDict(
+            function_instance.config["relatedarea_name_output_node"]
         )
-        concept_lookup = {}
-        function_instance.returnAreaConceptDetails(available_concepts, concept_lookup)
-        available_labels = {str(label) for label in concept_lookup.values()}
+
+    def _get_expected_saved_locations(self, function_instance):
+        available_labels = {
+            str(label) for label in self._get_area_name_options(function_instance)
+        }
 
         return {
             name: area_type
@@ -299,26 +300,20 @@ class GenerateRelatedAreasConceptTests(TestCase):
             "UnknownLabel",
         )
 
-    def test_06_returnAreaConceptDetails(self):
+    def test_06_area_name_options_from_node_collection(self):
         """
-        Test recursive concept extraction for prefLabel values using concepts
-        loaded into the test database during setUpTestData.
+        Area names are read from the collection configured on the Related Area
+        Name node (loaded into the test database during setUpTestData).
         """
-        function_instance = GenerateRelatedAreaConceptFromMap()
-        available_concepts = Concept().get(
-            id="48457f95-2b62-410e-9022-38a14db8b9f1",
-            include_subconcepts=True,
-        )
+        function_instance = self._build_function_instance()
+        area_name_options = self._get_area_name_options(function_instance)
 
-        concept_lookup = {}
-        function_instance.returnAreaConceptDetails(available_concepts, concept_lookup)
-
-        self.assertIsInstance(concept_lookup, dict)
-        self.assertTrue(len(concept_lookup) > 0)
-        self.assertIn("City of London", concept_lookup.values())
-        for key, value in concept_lookup.items():
-            self.assertTrue(str(key).strip())
-            self.assertTrue(str(value).strip())
+        self.assertIsInstance(area_name_options, dict)
+        self.assertTrue(len(area_name_options) > 0)
+        self.assertIn("City of London", area_name_options)
+        for label, valueid in area_name_options.items():
+            self.assertTrue(str(label).strip())
+            self.assertTrue(str(valueid).strip())
 
     def test_07_save_ignores_empty_api_results(self):
         """
@@ -374,14 +369,9 @@ class GenerateRelatedAreasConceptTests(TestCase):
         )
         self.assertEqual(related_area_tiles.count(), len(expected_saved_locations))
 
-        available_concepts = Concept().get(
-            id="48457f95-2b62-410e-9022-38a14db8b9f1",
-            include_subconcepts=True,
-        )
-        concept_lookup = {}
-        function_instance.returnAreaConceptDetails(available_concepts, concept_lookup)
         concept_id_by_label = {
-            str(label): str(concept_id) for concept_id, label in concept_lookup.items()
+            str(label): str(valueid)
+            for label, valueid in self._get_area_name_options(function_instance).items()
         }
 
         domain_options = function_instance.getDomainOptionsDict(related_area_type_node)
@@ -519,16 +509,8 @@ class GenerateRelatedAreasConceptTests(TestCase):
         )
         self.assertEqual(related_area_tiles.count(), 1)
 
-        available_concepts = Concept().get(
-            id="48457f95-2b62-410e-9022-38a14db8b9f1",
-            include_subconcepts=True,
-        )
-        concept_lookup = {}
-        function_instance.returnAreaConceptDetails(available_concepts, concept_lookup)
-        city_of_london_concept_id = next(
-            str(concept_id)
-            for concept_id, label in concept_lookup.items()
-            if str(label) == "City of London"
+        city_of_london_concept_id = str(
+            self._get_area_name_options(function_instance)["City of London"]
         )
 
         saved_tile = related_area_tiles.first()
