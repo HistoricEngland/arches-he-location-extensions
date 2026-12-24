@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "arches-he-location-extensions"
 description = "An Arches application extension that provides location-based functionality and enhancements for Arches-based projects. Designed for easy integration with Historic England's Arches projects."
-readme = {file = "README.md", content-type = "text/markdown"}
-version = "1.0.0"
-license = {text = "GNU AGPL3"}
+readme = "README.md"
+version = "1.1.0"
+license = "AGPL-3.0-only"
 authors = []
 maintainers = [{name = "Historic England", email = "donotreply@historicengland.org.uk"}]
 keywords = ["arches", "extension", "django", "heritage", "historic-data", "location", "gis"]
@@ -23,8 +23,7 @@ classifiers = [
     "Framework :: Django :: 4.2",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "Intended Audience :: Information Technology",
-    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Intended Audience :: Information Technology"
 ]
 requires-python = ">=3.10"
 dependencies = [
